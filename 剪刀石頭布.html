@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>Cyber RPS</title>
+
+<style>
+* {
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family: "Orbitron", sans-serif;
+}
+
+body {
+    height:100vh;
+    background:#05080f;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    color:#00f7ff;
+    overflow:hidden;
+}
+
+/* 🌌 動態背景（科技線條） */
+body::before {
+    content:"";
+    position:fixed;
+    inset:0;
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(0,255,255,0.05) 0px,
+            rgba(0,255,255,0.05) 1px,
+            transparent 1px,
+            transparent 4px
+        );
+    animation: moveBg 6s linear infinite;
+    z-index:-2;
+}
+
+@keyframes moveBg {
+    from { transform: translateY(0); }
+    to { transform: translateY(40px); }
+}
+
+/* 掃描線 */
+body::after {
+    content:"";
+    position:fixed;
+    inset:0;
+    background: linear-gradient(
+        rgba(0,255,255,0.03),
+        rgba(0,255,255,0.08)
+    );
+    mix-blend-mode: overlay;
+    z-index:-1;
+}
+
+/* 主框（HUD） */
+.container {
+    padding:40px;
+    border:1px solid rgba(0,255,255,0.3);
+    border-radius:12px;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(10px);
+
+    box-shadow:
+        0 0 20px rgba(0,255,255,0.3),
+        inset 0 0 10px rgba(0,255,255,0.2);
+
+    text-align:center;
+}
+
+/* 標題 */
+h1 {
+    margin-bottom:20px;
+    text-shadow:0 0 10px #00f7ff;
+}
+
+/* 按鈕 */
+.buttons button {
+    margin:10px;
+    padding:12px 20px;
+    border:1px solid #00f7ff;
+    background:transparent;
+    color:#00f7ff;
+    cursor:pointer;
+    border-radius:8px;
+    transition:0.3s;
+    position:relative;
+    overflow:hidden;
+}
+
+/* hover 發光 */
+.buttons button:hover {
+    box-shadow:0 0 15px #00f7ff;
+    transform:translateY(-2px);
+}
+
+/* 點擊光掃過 */
+.buttons button::before {
+    content:"";
+    position:absolute;
+    top:0;
+    left:-100%;
+    width:100%;
+    height:100%;
+    background:linear-gradient(120deg, transparent, rgba(0,255,255,0.6), transparent);
+    transition:0.5s;
+}
+
+.buttons button:hover::before {
+    left:100%;
+}
+
+/* 結果 */
+#result {
+    margin-top:20px;
+    line-height:1.8;
+    min-height:60px;
+    opacity:0;
+    transition:0.4s;
+}
+
+#result.show {
+    opacity:1;
+}
+
+/* 連勝 */
+#streak {
+    margin-top:10px;
+    color:#ff00ff;
+    text-shadow:0 0 10px #ff00ff;
+}
+
+/* 閃爍動畫 */
+.glitch {
+    animation: glitch 0.2s;
+}
+
+@keyframes glitch {
+    0% { transform:translate(2px,0); }
+    50% { transform:translate(-2px,0); }
+    100% { transform:translate(0,0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>CYBER RPS</h1>
+
+    <div class="buttons">
+        <button onclick="playGame('剪刀')">✌️</button>
+        <button onclick="playGame('石頭')">✊</button>
+        <button onclick="playGame('布')">✋</button>
+    </div>
+
+    <div id="result"></div>
+    <div id="streak"></div>
+</div>
+
+<script>
+let winStreak = 0;
+
+// 1️⃣ 電腦
+function getComputerChoice() {
+    const arr = ["剪刀","石頭","布"];
+    return arr[Math.floor(Math.random()*3)];
+}
+
+// 2️⃣ 判斷
+function judge(p,c) {
+    if(p===c) return "平手";
+    else if(
+        (p==="剪刀"&&c==="布")||
+        (p==="石頭"&&c==="剪刀")||
+        (p==="布"&&c==="石頭")
+    ) return "玩家贏";
+    else return "電腦贏";
+}
+
+// 3️⃣ 遊戲
+function playGame(player) {
+    const resultDiv = document.getElementById("result");
+    resultDiv.classList.remove("show");
+    resultDiv.innerHTML = "系統分析中...";
+
+    setTimeout(()=>{
+        const c = getComputerChoice();
+        const r = judge(player,c);
+
+        if(r==="玩家贏") winStreak++;
+        else winStreak = 0;
+
+        resultDiv.innerHTML =
+            `玩家：${player}<br>電腦：${c}<br>結果：${r}`;
+
+        resultDiv.classList.add("show");
+
+        document.getElementById("streak").innerHTML =
+            `WIN STREAK：${winStreak}`;
+
+        // glitch效果
+        resultDiv.classList.add("glitch");
+        setTimeout(()=>resultDiv.classList.remove("glitch"),200);
+
+    },700);
+}
+</script>
+
+</body>
+</html> 
